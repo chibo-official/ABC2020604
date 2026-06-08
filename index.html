@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>千房グループ 店舗販売傾向分析レポート｜2026年4月</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --crimson: #8B0000;
+  --crimson-light: #b71c1c;
+  --crimson-pale: #fdf0f0;
+  --gold: #c9a84c;
+  --gold-light: #f0d890;
+  --ink: #1a1008;
+  --ink-mid: #3d2b1f;
+  --ink-mute: #7a6455;
+  --bg: #faf7f3;
+  --bg-warm: #f3ede4;
+  --bg-card: #ffffff;
+  --border: rgba(139,0,0,0.12);
+  --border-light: rgba(139,0,0,0.06);
+  --radius: 4px;
+  --radius-lg: 8px;
+  --shadow: 0 2px 16px rgba(139,0,0,0.07);
+  --shadow-lg: 0 8px 40px rgba(26,16,8,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+/* ========== HERO ========== */
+.hero {
+  background: var(--ink);
+  color: #f5ede0;
+  padding: 80px 48px 64px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 40px,
+    rgba(201,168,76,0.03) 40px,
+    rgba(201,168,76,0.03) 41px
+  );
+}
+.hero-inner { max-width: 960px; margin: 0 auto; position: relative; }
+.hero-eyebrow {
+  font-family: 'DM Serif Display', serif;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+  display: flex; align-items: center; gap: 12px;
+}
+.hero-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 32px; height: 1px;
+  background: var(--gold);
+}
+.hero h1 {
+  font-family: 'Noto Serif JP', serif;
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 20px;
+  letter-spacing: -0.02em;
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--gold);
+}
+.hero-sub {
+  font-size: 14px;
+  color: rgba(245,237,224,0.65);
+  margin-bottom: 40px;
+  max-width: 580px;
+  line-height: 1.8;
+}
+.hero-meta {
+  display: flex; gap: 32px; flex-wrap: wrap;
+}
+.hero-meta-item {
+  display: flex; flex-direction: column; gap: 4px;
+}
+.hero-meta-label {
+  font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: rgba(245,237,224,0.4);
+}
+.hero-meta-value {
+  font-size: 22px; font-weight: 700;
+  font-family: 'DM Serif Display', serif;
+  color: var(--gold-light);
+}
+.hero-meta-unit { font-size: 12px; color: rgba(245,237,224,0.5); }
+
+/* ========== LAYOUT ========== */
+.container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+/* ========== SECTION ========== */
+.section { padding: 64px 0; }
+.section + .section { border-top: 1px solid var(--border-light); }
+
+.section-header { margin-bottom: 40px; }
+.section-number {
+  font-family: 'DM Serif Display', serif;
+  font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--crimson); margin-bottom: 8px;
+}
+.section-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 700; line-height: 1.3;
+  color: var(--ink);
+}
+.section-desc {
+  margin-top: 12px;
+  font-size: 13px; color: var(--ink-mute); line-height: 1.8;
+  max-width: 640px;
+}
+
+/* ========== METHODOLOGY ========== */
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 32px;
+}
+.method-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.method-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--crimson), var(--gold));
+}
+.method-icon {
+  font-size: 22px; margin-bottom: 10px;
+}
+.method-title {
+  font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px;
+}
+.method-desc { font-size: 12px; color: var(--ink-mute); line-height: 1.7; }
+
+/* ========== FEATURE LIST ========== */
+.feature-pills {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px;
+}
+.pill {
+  font-size: 11px; padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--bg-warm);
+  border: 1px solid var(--border);
+  color: var(--ink-mid);
+  font-weight: 500;
+}
+.pill.time { background: #e8f0f8; border-color: rgba(24,95,165,0.2); color: #0c447c; }
+
+/* ========== CLUSTER OVERVIEW ========== */
+.cluster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.cluster-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  border-left: 5px solid currentColor;
+  transition: box-shadow 0.2s;
+  cursor: pointer;
+}
+.cluster-card:hover { box-shadow: var(--shadow-lg); }
+.cluster-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  padding: 3px 10px; border-radius: 999px;
+  margin-bottom: 10px;
+  background: currentColor;
+}
+.cluster-badge span { color: white; mix-blend-mode: difference; filter: invert(1); }
+.cluster-name {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 15px; font-weight: 700; color: var(--ink);
+  margin-bottom: 6px; line-height: 1.4;
+}
+.cluster-stores {
+  font-size: 11px; color: var(--ink-mute); line-height: 1.6; margin-bottom: 12px;
+}
+.cluster-kpi-row {
+  display: flex; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--border-light);
+  padding-top: 12px; margin-top: 4px;
+}
+.cluster-kpi { display: flex; flex-direction: column; gap: 2px; }
+.cluster-kpi-label { font-size: 9px; letter-spacing: 0.1em; color: var(--ink-mute); text-transform: uppercase; }
+.cluster-kpi-value { font-size: 14px; font-weight: 700; color: currentColor; }
+.cluster-kpi-unit { font-size: 10px; color: var(--ink-mute); }
+.cluster-desc {
+  font-size: 12px; color: var(--ink-mid); line-height: 1.7;
+  margin-top: 10px; border-top: 1px solid var(--border-light); padding-top: 10px;
+}
+
+/* ========== HEATMAP ========== */
+.heatmap-wrap { overflow-x: auto; }
+.heatmap-canvas { display: block; }
+
+/* ========== STORE TABLE ========== */
+.store-table-wrap { overflow-x: auto; }
+table.store-table {
+  width: 100%; border-collapse: collapse; font-size: 12px;
+  min-width: 800px;
+}
+.store-table th {
+  padding: 10px 12px; text-align: right;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+  color: var(--ink-mute); text-transform: uppercase;
+  border-bottom: 2px solid var(--border); white-space: nowrap;
+  background: var(--bg);
+  position: sticky; top: 0;
+}
+.store-table th:first-child { text-align: left; }
+.store-table td {
+  padding: 9px 12px; text-align: right;
+  border-bottom: 1px solid var(--border-light);
+  white-space: nowrap;
+}
+.store-table td:first-child { text-align: left; }
+.store-table tr:hover td { background: var(--bg-warm); }
+.store-table .group-badge {
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 700; padding: 2px 8px;
+  border-radius: 3px; margin-right: 6px;
+  color: white;
+}
+.bar-cell { position: relative; }
+.bar-inner {
+  display: inline-block; height: 14px; border-radius: 2px;
+  vertical-align: middle; margin-right: 4px;
+  min-width: 2px;
+}
+
+/* ========== CHART SECTION ========== */
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+@media (max-width: 600px) { .chart-grid { grid-template-columns: 1fr; } }
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+.chart-card-title {
+  font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 4px;
+}
+.chart-card-sub { font-size: 11px; color: var(--ink-mute); margin-bottom: 16px; }
+
+/* ========== INSIGHT BLOCKS ========== */
+.insight-list { display: flex; flex-direction: column; gap: 16px; margin-top: 32px; }
+.insight-item {
+  display: flex; gap: 16px; align-items: flex-start;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 18px 20px;
+}
+.insight-icon {
+  flex-shrink: 0; width: 36px; height: 36px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.insight-body { flex: 1; }
+.insight-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.insight-text { font-size: 12px; color: var(--ink-mid); line-height: 1.7; }
+
+/* ========== FOOTER ========== */
+.footer {
+  background: var(--ink);
+  color: rgba(245,237,224,0.5);
+  padding: 40px 48px;
+  font-size: 12px;
+  margin-top: 80px;
+}
+.footer-inner { max-width: 960px; margin: 0 auto; }
+.footer-logo {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 18px; font-weight: 700;
+  color: var(--gold); margin-bottom: 8px;
+}
+.footer-note { line-height: 1.8; }
+
+/* ========== NAV ========== */
+.toc {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin: 32px 0 0;
+}
+.toc-title { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--crimson); margin-bottom: 12px; font-weight: 700; }
+.toc-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.toc-list li a {
+  font-size: 13px; color: var(--ink-mid); text-decoration: none;
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 0; border-bottom: 1px solid transparent;
+  transition: color 0.15s;
+}
+.toc-list li a:hover { color: var(--crimson); }
+.toc-list li a::before {
+  content: attr(data-n);
+  font-family: 'DM Serif Display', serif;
+  font-size: 11px; color: var(--gold);
+  width: 18px; flex-shrink: 0;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 640px) {
+  .hero { padding: 48px 24px 40px; }
+  .section { padding: 40px 0; }
+  .cluster-grid { grid-template-columns: 1fr; }
+}
+
+/* ========== TAB ========== */
+.tab-bar { display: flex; gap: 4px; margin-bottom: 24px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 7px 14px; font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border); border-radius: 4px;
+  background: transparent; cursor: pointer; color: var(--ink-mute);
+  transition: all 0.15s;
+}
+.tab-btn.active {
+  background: var(--crimson); color: white; border-color: var(--crimson);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Chibo Group Sales Analysis</p>
+    <h1>千房グループ<br><em>店舗販売傾向分析</em>レポート</h1>
+    <p class="hero-sub">メニュー別ABC分析データおよび時間帯別売上データを統合し、機械学習（階層クラスタリング）により20店舗を7グループに分類。各店舗の販売特性と経営課題を明示する。</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">分析期間</span>
+        <span class="hero-meta-value">2026<span class="hero-meta-unit">年</span>4<span class="hero-meta-unit">月</span></span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">対象店舗</span>
+        <span class="hero-meta-value">20<span class="hero-meta-unit">店舗</span></span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">分析グループ</span>
+        <span class="hero-meta-value">7<span class="hero-meta-unit">分類</span></span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">月次総売上</span>
+        <span class="hero-meta-value">2.0<span class="hero-meta-unit">億円</span></span>
+      </div>
+    </div>
+    <div class="toc">
+      <p class="toc-title">目次</p>
+      <ul class="toc-list">
+        <li><a href="#s1" data-n="01">分析手法・使用データ</a></li>
+        <li><a href="#s2" data-n="02">7グループ分類概要</a></li>
+        <li><a href="#s3" data-n="03">統合ヒートマップ（メニュー×時間帯）</a></li>
+        <li><a href="#s4" data-n="04">店舗別データ一覧</a></li>
+        <li><a href="#s5" data-n="05">グループ別チャート比較</a></li>
+        <li><a href="#s6" data-n="06">主要インサイトと提言</a></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<!-- S1 METHODOLOGY -->
+<section class="section" id="s1">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-number">01 — Methodology</p>
+      <h2 class="section-title">分析手法・使用データ</h2>
+      <p class="section-desc">2種類の実績データを統合し、12指標でクラスタリング（Ward法・階層クラスタリング）を実施。統計的最適解（k=6、シルエット係数0.264）に加え、経営上の解釈可能性を重視しk=7を採用。</p>
+    </div>
+    <div class="method-grid">
+      <div class="method-card">
+        <div class="method-icon">📊</div>
+        <div class="method-title">メニュー別ABC分析データ</div>
+        <div class="method-desc">7,188行、32カラム。中分類別売上構成比・原価率・粗利率・ABCランク比率を特徴量化。</div>
+      </div>
+      <div class="method-card">
+        <div class="method-icon">🕐</div>
+        <div class="method-title">時間帯別売上データ</div>
+        <div class="method-desc">504行。時刻別売上をランチ・アイドル・ディナー・後半ディナーの4帯に集計し構成比化。</div>
+      </div>
+      <div class="method-card">
+        <div class="method-icon">🤖</div>
+        <div class="method-title">Ward法 階層クラスタリング</div>
+        <div class="method-desc">12指標を標準化後、ユークリッド距離でWard法を適用。k=7でシルエット係数0.209。</div>
+      </div>
+      <div class="method-card">
+        <div class="method-icon">✅</div>
+        <div class="method-title">除外店舗</div>
+        <div class="method-desc">Chibo's Kitchen ららぽーと甲子園店は業態が異なり（平均売価390円・粗利率86%）分析対象外。</div>
+      </div>
+    </div>
+    <div class="feature-pills">
+      <span style="font-size:12px;color:var(--ink-mute);align-self:center;">使用指標：</span>
+      <span class="pill">月次総売上</span>
+      <span class="pill">平均単価</span>
+      <span class="pill">Aランク比率</span>
+      <span class="pill">粗利率</span>
+      <span class="pill">飲料比率</span>
+      <span class="pill">セットコース比率</span>
+      <span class="pill">鉄板焼比率</span>
+      <span class="pill">デリバリー比率</span>
+      <span class="pill time">ランチ帯比率</span>
+      <span class="pill time">アイドル帯比率</span>
+      <span class="pill time">ディナー帯比率</span>
+      <span class="pill time">後半ディナー比率</span>
+    </div>
+  </div>
+</section>
+
+<!-- S2 GROUP OVERVIEW -->
+<section class="section" id="s2">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-number">02 — Classification</p>
+      <h2 class="section-title">7グループ分類概要</h2>
+      <p class="section-desc">メニュー構成と時間帯特性の両軸で、20店舗を7つの販売類型に分類した。各グループは独自の戦略的位置づけを持つ。</p>
+    </div>
+    <div class="cluster-grid" id="clusterGrid"></div>
+  </div>
+</section>
+
+<!-- S3 HEATMAP -->
+<section class="section" id="s3">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-number">03 — Heatmap</p>
+      <h2 class="section-title">統合ヒートマップ</h2>
+      <p class="section-desc">メニュー12カテゴリの売上構成比（左）と時間帯4区分の売上比率（右・青帯）を1店1行で可視化。色が濃いほど構成比が高い。</p>
+    </div>
+    <div class="heatmap-wrap">
+      <canvas id="hmCanvas" class="heatmap-canvas"></canvas>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:var(--ink-mute);">
+      <span>低</span>
+      <div style="height:10px;width:140px;border-radius:2px;background:linear-gradient(to right,#fff5f5,#8B0000);border:1px solid var(--border);"></div>
+      <span>高</span>
+      <span style="margin-left:16px;color:#185FA5;">■</span><span>時間帯列</span>
+      <span style="margin-left:12px;">— — —</span><span>グループ境界</span>
+    </div>
+  </div>
+</section>
+
+<!-- S4 STORE TABLE -->
+<section class="section" id="s4">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-number">04 — Store Data</p>
+      <h2 class="section-title">店舗別データ一覧</h2>
+      <p class="section-desc">全20店舗の主要KPIを一覧化。グループ別に色分けし、各指標のバー表示で相対比較が容易に行える。</p>
+    </div>
+    <div class="store-table-wrap">
+      <table class="store-table" id="storeTable">
+        <thead>
+          <tr>
+            <th style="text-align:left;">店舗名</th>
+            <th>売上(万円)</th>
+            <th>単価(円)</th>
+            <th>A比率%</th>
+            <th>粗利率%</th>
+            <th>飲料%</th>
+            <th>コース%</th>
+            <th>鉄板%</th>
+            <th>ランチ帯%</th>
+            <th>ディナー帯%</th>
+            <th>後半D%</th>
+          </tr>
+        </thead>
+        <tbody id="storeTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- S5 CHARTS -->
+<section class="section" id="s5">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-number">05 — Charts</p>
+      <h2 class="section-title">グループ別チャート比較</h2>
+      <p class="section-desc">主要指標をグループ平均で比較。時間帯分布・メニュー構成・収益性の3視点から分類の根拠を可視化する。</p>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-card-title">グループ別 月次売上（万円）</div>
+        <div class="chart-card-sub">グループ平均値。Cは1店のため実値。</div>
+        <div style="position:relative;height:220px;"><canvas id="chartSales"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">グループ別 平均単価（円）</div>
+        <div class="chart-card-sub">客単価の分布。</div>
+        <div style="position:relative;height:220px;"><canvas id="chartPrice"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">時間帯売上構成比（グループ平均）</div>
+        <div class="chart-card-sub">ランチ・アイドル・ディナー・後半Dの積み上げ。</div>
+        <div style="position:relative;height:220px;"><canvas id="chartTime"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">メニュー構成比 比較（グループ平均）</div>
+        <div class="chart-card-sub">コース・飲料・鉄板焼・デリバリーの4指標。</div>
+        <div style="position:relative;height:220px;"><canvas id="chartMenu"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- S6 INSIGHTS -->
+<section class="section" id="s6">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-number">06 — Insights</p>
+      <h2 class="section-title">主要インサイトと提言</h2>
+      <p class="section-desc">7分類から導出された主要な経営上の示唆。</p>
+    </div>
+    <div class="insight-list">
+      <div class="insight-item">
+        <div class="insight-icon" style="background:#fdf0f0;">🏆</div>
+        <div class="insight-body">
+          <div class="insight-title">道頓堀ビル店（C）：別格の収益基盤</div>
+          <div class="insight-text">月次売上5,354万円は2位（舞イクスピアリ1,341万）の約4倍。平均単価1,250円・No1道頓堀焼ねぎ玉（売上901万円/月）という固有商品が収益を牽引。道頓堀の観光集客力に依存した業態であり、他店への横展開より「独自性維持」が最優先戦略。</div>
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon" style="background:#e1f5ee;">📈</div>
+        <div class="insight-body">
+          <div class="insight-title">Aグループ（高単価ディナー型）：ディナー深化が収益拡大の鍵</div>
+          <div class="insight-text">7店でグループ最大の売上規模（平均1,077万円）。後半ディナー（20〜21時）比率15.7%が強みだが、ヨドバシHD池袋ビル支店のみランチ36%・ディナー49%とオールデイ型に近い。同店のディナー強化（鉄板焼・コース訴求）が売上伸長の最短経路。</div>
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon" style="background:#fbeaf0;">🎯</div>
+        <div class="insight-body">
+          <div class="insight-title">Dグループ（高Aランク大阪近郊型）：Cランクメニュー整理でコスト最適化余地</div>
+          <div class="insight-text">Aランク比率40.2%・デリバリー比率4.1%が全グループ最高。Cランク件数比率54.4%にもかかわらず売上は10.3%。死にメニューの削除によるオペレーション簡素化と原価管理強化が有効。特選お好み焼が売上の45%前後を安定的に占めており、メニュー集中戦略の余地が大きい。</div>
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon" style="background:#e6f1fb;">🌙</div>
+        <div class="insight-body">
+          <div class="insight-title">曽根崎支店（B）：北新地の夜間需要を最大化する特化戦略</div>
+          <div class="insight-text">ディナー帯82.5%・飲料比率22.6%・鉄板焼23.4%という全店唯一の「夜の居酒屋型お好み焼き」。ランチ8.9%は捨て、夜間の鉄板焼・アルコールペアリングをさらに強化する特化戦略が最も合理的。セットコース8.6%はグループ最低で、コース訴求より単品高単価の追求が有効。</div>
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon" style="background:#eaf3de;">☀️</div>
+        <div class="insight-body">
+          <div class="insight-title">JO-TERRACE（G）：ディナー拡張が最大の伸びしろ</div>
+          <div class="insight-text">粗利率78.5%は全グループ最高でありながら、ディナー帯10.3%・後半D 0%という「昼しかない」構造。JO-TERRACE OSAKAの施設営業時間制約が要因だが、夜間営業延長・テイクアウト強化・近隣立地へのデリバリー展開により大幅な売上伸長が見込める。</div>
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon" style="background:#faeeda;">🏪</div>
+        <div class="insight-body">
+          <div class="insight-title">EグループはコースとF（関東3店）はコース比率が似るが立地特性が異なる</div>
+          <div class="insight-text">E（ならぽーと名古屋・イオン各務原）はランチ52%・飲料4%の昼型郊外SC、F（横浜・立川・八王子）はランチ37%・コース32%のコース特化型でディナーも50%近い。同じコース訴求でも客層・来店目的が異なるため、同一キャンペーンは非効率。E=ファミリー向けランチ強化、F=ディナー誘導（平日夜の鉄板コース訴求）が適切な施策方向。</div>
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon" style="background:#fff5f5;">⚠️</div>
+        <div class="insight-body">
+          <div class="insight-title">原価登録の精度確認が必要</div>
+          <div class="insight-text">一部店舗で粗利率100%（原価ゼロ登録）のメニューが複数存在（Chibo's Kitchen甲子園のたこ焼ソース等、グループCのセットメニュー）。実態の原価が正しく入力されているか確認が必要。原価未登録のままでは粗利率の比較優位が正確に把握できない。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">千房ホールディングス株式会社</div>
+    <div class="footer-note">
+      営業推進本部 本部長 兼 コーポレート戦略室 事業戦略チームリーダー　小山 佳昭<br>
+      〒556-0017 大阪市浪速区湊町2-2-45　TEL: 06-6710-9205　koyama@chibo.com<br>
+      本資料は2026年4月実績データに基づく社内分析資料です。外部配布禁止。
+    </div>
+  </div>
+</footer>
+
+<script>
+// ========== DATA ==========
+const STORE_DATA = {"あべのキューズモール支店":{"group":"D","sales":828.7,"unit_price":829,"a_rate":41.2,"gross_rate":72.9,"drink_rate":10.4,"course_rate":11.4,"teppan_rate":11.1,"delivery_rate":3.7,"lunch":37.3,"idle":13.9,"dinner":48.8,"late_dinner":7.6},"そごう横浜店":{"group":"F","sales":865.2,"unit_price":635,"a_rate":26.7,"gross_rate":77.0,"drink_rate":13.6,"course_rate":33.9,"teppan_rate":12.1,"delivery_rate":0.0,"lunch":38.3,"idle":10.9,"dinner":50.8,"late_dinner":9.5},"ららぽーと名古屋みなとアクルス店":{"group":"E","sales":725.8,"unit_price":676,"a_rate":35.8,"gross_rate":71.2,"drink_rate":5.0,"course_rate":34.5,"teppan_rate":9.2,"delivery_rate":2.0,"lunch":46.7,"idle":12.5,"dinner":40.8,"late_dinner":4.7},"イオンモール各務原インター支店":{"group":"E","sales":333.3,"unit_price":639,"a_rate":41.1,"gross_rate":73.5,"drink_rate":3.0,"course_rate":35.9,"teppan_rate":6.3,"delivery_rate":0.0,"lunch":58.2,"idle":10.1,"dinner":31.8,"late_dinner":2.1},"セレオ八王子支店":{"group":"F","sales":483.4,"unit_price":590,"a_rate":34.4,"gross_rate":75.7,"drink_rate":11.3,"course_rate":29.4,"teppan_rate":9.7,"delivery_rate":4.3,"lunch":37.4,"idle":14.9,"dinner":47.7,"late_dinner":4.6},"ハービスＰＬＡＺＡ梅田支店":{"group":"A","sales":725.9,"unit_price":708,"a_rate":36.4,"gross_rate":72.2,"drink_rate":13.8,"course_rate":23.3,"teppan_rate":11.4,"delivery_rate":5.7,"lunch":29.2,"idle":6.9,"dinner":63.8,"late_dinner":14.4},"ヨドバシHD池袋ビル支店":{"group":"A","sales":518.0,"unit_price":782,"a_rate":33.3,"gross_rate":72.2,"drink_rate":14.3,"course_rate":20.4,"teppan_rate":13.3,"delivery_rate":0.0,"lunch":36.0,"idle":15.3,"dinner":48.7,"late_dinner":6.3},"リノアス八尾支店":{"group":"D","sales":600.3,"unit_price":671,"a_rate":38.2,"gross_rate":71.1,"drink_rate":9.6,"course_rate":17.0,"teppan_rate":11.8,"delivery_rate":4.6,"lunch":42.5,"idle":13.4,"dinner":44.1,"late_dinner":5.0},"ルミネ立川支店":{"group":"F","sales":700.5,"unit_price":622,"a_rate":31.4,"gross_rate":75.2,"drink_rate":11.1,"course_rate":32.5,"teppan_rate":9.0,"delivery_rate":7.0,"lunch":35.6,"idle":15.9,"dinner":48.6,"late_dinner":6.4},"京橋京阪モール支店":{"group":"D","sales":603.3,"unit_price":741,"a_rate":39.1,"gross_rate":73.3,"drink_rate":14.0,"course_rate":16.6,"teppan_rate":10.5,"delivery_rate":3.8,"lunch":38.9,"idle":7.6,"dinner":53.5,"late_dinner":7.8},"京都アバンティ支店":{"group":"A","sales":862.7,"unit_price":991,"a_rate":36.8,"gross_rate":73.9,"drink_rate":14.8,"course_rate":18.0,"teppan_rate":20.9,"delivery_rate":2.2,"lunch":27.6,"idle":8.7,"dinner":63.8,"late_dinner":15.1},"千日前本店":{"group":"A","sales":1948.3,"unit_price":994,"a_rate":35.1,"gross_rate":73.7,"drink_rate":17.7,"course_rate":18.7,"teppan_rate":12.0,"delivery_rate":0.0,"lunch":29.3,"idle":13.8,"dinner":56.9,"late_dinner":16.7},"名代JO-TERRACE OSAKA店":{"group":"G","sales":684.9,"unit_price":771,"a_rate":34.4,"gross_rate":78.5,"drink_rate":11.3,"course_rate":30.8,"teppan_rate":7.9,"delivery_rate":0.0,"lunch":62.0,"idle":27.6,"dinner":10.3,"late_dinner":0.0},"堺東支店":{"group":"D","sales":760.8,"unit_price":705,"a_rate":40.0,"gross_rate":71.4,"drink_rate":13.1,"course_rate":15.3,"teppan_rate":10.2,"delivery_rate":4.9,"lunch":35.5,"idle":16.2,"dinner":48.3,"late_dinner":5.9},"曽根崎支店":{"group":"B","sales":692.6,"unit_price":901,"a_rate":36.5,"gross_rate":72.6,"drink_rate":22.6,"course_rate":8.6,"teppan_rate":23.4,"delivery_rate":1.6,"lunch":8.8,"idle":8.6,"dinner":82.5,"late_dinner":23.3},"有明ガーデン支店":{"group":"A","sales":1083.8,"unit_price":924,"a_rate":32.5,"gross_rate":73.2,"drink_rate":12.7,"course_rate":12.6,"teppan_rate":15.3,"delivery_rate":3.8,"lunch":24.1,"idle":17.0,"dinner":58.9,"late_dinner":17.6},"有楽町ビックカメラ支店":{"group":"A","sales":1060.8,"unit_price":741,"a_rate":26.4,"gross_rate":73.8,"drink_rate":20.2,"course_rate":22.4,"teppan_rate":14.8,"delivery_rate":3.1,"lunch":22.6,"idle":8.0,"dinner":69.5,"late_dinner":12.9},"舞 イクスピアリ店":{"group":"A","sales":1341.2,"unit_price":935,"a_rate":32.2,"gross_rate":73.2,"drink_rate":13.0,"course_rate":17.7,"teppan_rate":17.0,"delivery_rate":0.0,"lunch":19.9,"idle":10.8,"dinner":69.1,"late_dinner":26.7},"道頓堀ビル店":{"group":"C","sales":5353.7,"unit_price":1250,"a_rate":29.2,"gross_rate":75.7,"drink_rate":15.7,"course_rate":13.6,"teppan_rate":12.5,"delivery_rate":0.0,"lunch":18.8,"idle":13.8,"dinner":66.8,"late_dinner":26.4},"高槻阪急スクエア支店":{"group":"D","sales":721.3,"unit_price":766,"a_rate":42.6,"gross_rate":71.7,"drink_rate":9.2,"course_rate":16.7,"teppan_rate":10.0,"delivery_rate":3.5,"lunch":48.9,"idle":6.9,"dinner":44.2,"late_dinner":3.5}};
+
+const HEATMAP_DATA = {"千日前本店":[37.22,12.26,18.71,11.99,0.68,0.0,3.41,11.84,1.81,0.24,0.26,0.14,29.31,13.79,56.9,16.66],"舞 イクスピアリ店":[35.67,12.3,17.75,17.0,1.04,0.0,2.8,7.92,1.91,0.13,0.12,0.15,19.86,10.82,69.1,26.68],"有明ガーデン支店":[39.92,11.8,12.61,15.25,0.96,3.78,2.86,8.2,1.32,0.07,0.14,0.11,24.15,16.97,58.89,17.57],"有楽町ビックカメラ支店":[25.7,8.68,22.37,14.84,1.01,3.07,4.19,13.08,2.11,0.16,0.4,0.29,22.57,7.95,69.48,12.87],"京都アバンティ支店":[29.75,11.28,18.02,20.87,0.72,2.2,3.21,9.75,0.99,0.3,0.15,0.39,27.55,8.65,63.8,15.14],"ハービスＰＬＡＺＡ梅田支店":[33.12,9.72,23.28,11.38,1.31,5.65,3.11,8.77,1.37,0.15,0.19,0.23,29.2,6.94,63.83,14.45],"ヨドバシHD池袋ビル支店":[36.79,10.37,20.43,13.3,0.83,0.0,3.63,8.18,2.16,0.09,0.08,0.11,35.96,15.3,48.75,6.3],"あべのキューズモール支店":[44.42,14.97,11.45,11.11,1.07,3.67,2.57,6.63,0.86,0.12,0.17,0.1,37.33,13.85,48.82,7.6],"堺東支店":[39.07,12.94,15.27,10.23,0.67,4.88,1.54,9.84,0.93,0.29,0.39,0.16,35.49,16.16,48.34,5.85],"高槻阪急スクエア支店":[41.91,13.11,16.65,10.01,0.67,3.48,1.64,6.7,0.48,0.14,0.17,0.04,48.94,6.91,44.15,3.49],"京橋京阪モール支店":[39.76,11.99,16.61,10.51,0.7,3.78,2.92,9.39,1.22,0.11,0.29,0.11,38.92,7.6,53.49,7.78],"リノアス八尾支店":[35.81,14.28,17.03,11.8,0.98,4.64,1.62,6.88,0.68,0.23,0.18,0.03,42.49,13.42,44.09,5.05],"そごう横浜店":[27.97,8.2,33.86,12.06,0.67,0.0,4.02,7.25,1.56,0.19,0.17,0.4,38.3,10.88,50.82,9.54],"ルミネ立川支店":[29.35,7.2,32.52,8.99,0.57,7.0,2.23,7.07,1.52,0.09,0.11,0.09,35.56,15.86,48.58,6.41],"セレオ八王子支店":[32.77,7.6,29.41,9.67,0.8,4.33,2.81,6.75,1.28,0.16,0.16,0.16,37.41,14.93,47.66,4.59],"ららぽーと名古屋みなとアクルス店":[34.13,10.89,34.5,9.2,0.57,2.02,1.34,3.14,0.48,0.04,0.02,0.02,46.74,12.45,40.81,4.71],"イオンモール各務原インター支店":[40.17,10.4,35.88,6.35,0.31,0.0,1.25,1.51,0.14,0.08,0.0,0.0,58.17,10.06,31.77,2.07],"曽根崎支店":[27.27,12.27,8.58,23.38,1.63,1.56,4.32,14.27,2.88,0.31,0.54,0.29,8.83,8.65,82.52,23.32],"名代JO-TERRACE OSAKA店":[35.5,11.13,30.77,7.88,0.56,0.0,2.68,7.2,1.02,0.08,0.23,0.11,62.0,27.64,10.3,0.0],"道頓堀ビル店":[38.62,12.08,13.63,12.55,0.46,0.0,3.41,10.04,1.13,0.29,0.05,0.2,18.81,13.84,66.76,26.4]};
+
+const STORE_ORDER = ["千日前本店","舞 イクスピアリ店","有明ガーデン支店","有楽町ビックカメラ支店","京都アバンティ支店","ハービスＰＬＡＺＡ梅田支店","ヨドバシHD池袋ビル支店","あべのキューズモール支店","堺東支店","高槻阪急スクエア支店","京橋京阪モール支店","リノアス八尾支店","そごう横浜店","ルミネ立川支店","セレオ八王子支店","ららぽーと名古屋みなとアクルス店","イオンモール各務原インター支店","曽根崎支店","名代JO-TERRACE OSAKA店","道頓堀ビル店"];
+
+const GROUPS = {
+  A:{name:"高単価ディナー広域型",color:"#1D9E75",bg:"#e1f5ee",stores:["千日前本店","舞 イクスピアリ店","有明ガーデン支店","有楽町ビックカメラ支店","京都アバンティ支店","ハービスＰＬＡＺＡ梅田支店","ヨドバシHD池袋ビル支店"],kpi:{売上平均:"1,077万円",平均単価:"868円",ディナー帯:"61.5%",後半D:"15.7%",飲料:"15.2%"},desc:"ディナー帯61.5%・後半ディナー15.7%・鉄板焼14.9%・飲料15.2%が共通の強み。都市型観光・商業立地で滞在型食事スタイルが定着。平均単価868円はBグループ除く最高水準。"},
+  D:{name:"高Aランク大阪近郊型",color:"#D4537E",bg:"#fbeaf0",stores:["あべのキューズモール支店","堺東支店","高槻阪急スクエア支店","京橋京阪モール支店","リノアス八尾支店"],kpi:{売上平均:"703万円",Aランク比率:"40.2%",デリバリー:"4.1%",ランチ帯:"40.6%",ディナー帯:"47.8%"},desc:"Aランク比率40.2%・デリバリー比率4.1%がともに全グループ最高。大阪近郊商業施設が中心。売れ筋集中型でランチ・ディナーを均等にこなす安定構造。"},
+  F:{name:"関東コース型",color:"#185FA5",bg:"#e6f1fb",stores:["そごう横浜店","ルミネ立川支店","セレオ八王子支店"],kpi:{売上平均:"683万円",平均単価:"616円",セットコース:"31.9%",粗利率:"76.0%",ディナー帯:"49.0%"},desc:"平均単価616円は全グループ最低だが粗利率76.0%は高い。セットコース31.9%という高比率が低単価と高粗利を両立させている。関東3店が集中。"},
+  E:{name:"郊外SC超低飲料型",color:"#BA7517",bg:"#faeeda",stores:["ららぽーと名古屋みなとアクルス店","イオンモール各務原インター支店"],kpi:{売上平均:"530万円",飲料比率:"4.0%",ランチ帯:"52.5%",セットコース:"35.2%",ディナー帯:"36.3%"},desc:"飲料4.0%・後半ディナー3.4%・ディナー帯36.3%という「夜がほぼない」構造。郊外型大型SCのファミリー昼食需要に特化。セットコース35.2%も高い。"},
+  B:{name:"曽根崎単独ナイト型",color:"#E24B4A",bg:"#fcebeb",stores:["曽根崎支店"],kpi:{売上:"692万円",ディナー帯:"82.5%",後半D:"23.3%",飲料比率:"22.6%",鉄板焼:"23.4%"},desc:"ディナー帯82.5%・飲料22.6%・鉄板焼23.4%という全店唯一の夜間居酒屋型。北新地エリアの夜間繁華街立地が販売パターンに直結。ランチ8.9%・コース8.6%は最低。"},
+  G:{name:"ランチ専業型",color:"#639922",bg:"#eaf3de",stores:["名代JO-TERRACE OSAKA店"],kpi:{売上:"685万円",ランチ帯:"62.0%",アイドル帯:"27.6%",ディナー帯:"10.3%",粗利率:"78.5%"},desc:"ランチ62%・アイドル28%で昼間に約90%の売上が完結。JO-TERRACE OSAKAの施設特性が反映。粗利率78.5%は全グループ最高で、ディナー拡張に最大の伸びしろ。"},
+  C:{name:"旗艦独立型",color:"#444441",bg:"#f1efea",stores:["道頓堀ビル店"],kpi:{売上:"5,354万円",平均単価:"1,250円",ディナー帯:"66.8%",後半D:"26.4%",粗利率:"75.7%"},desc:"売上規模が完全に別格（2位の約4倍）。No1道頓堀焼ねぎ玉・7F固有業態・平均単価1,250円。道頓堀観光地の集客力を背景にした独立業態として位置づけ。"},
+};
+
+const HM_COLS = ["特選お好み焼","特選焼そば","セットコース","鉄板焼","一品","デリバリー","ソフトD","ドリンク","サワー","地酒","焼酎","ワイン","ランチ帯","アイドル","ディナー帯","後半D"];
+
+const GROUP_ORDER = ['A','D','F','E','B','G','C'];
+const GROUP_BOUNDARIES = {D:7, F:12, E:15, B:17, G:18, C:19};
+
+// ========== RENDER CLUSTER CARDS ==========
+const grid = document.getElementById('clusterGrid');
+GROUP_ORDER.forEach(gk => {
+  const g = GROUPS[gk];
+  const storeCount = g.stores.length;
+  const kpiKeys = Object.keys(g.kpi);
+  const card = document.createElement('div');
+  card.className = 'cluster-card';
+  card.style.color = g.color;
+  card.innerHTML = `
+    <div class="cluster-badge"><span>グループ ${gk}　${storeCount}店舗</span></div>
+    <div class="cluster-name">${g.name}</div>
+    <div class="cluster-stores">${g.stores.join(' / ')}</div>
+    <div class="cluster-kpi-row">
+      ${kpiKeys.map(k=>`<div class="cluster-kpi"><span class="cluster-kpi-label">${k}</span><span class="cluster-kpi-value">${g.kpi[k]}</span></div>`).join('')}
+    </div>
+    <div class="cluster-desc">${g.desc}</div>
+  `;
+  grid.appendChild(card);
+});
+
+// ========== HEATMAP ==========
+(function drawHeatmap() {
+  const stores = STORE_ORDER;
+  const cols = HM_COLS;
+  const nS = stores.length, nC = cols.length;
+  const CW = 46, CH = 28;
+  const PL = 182, PT = 116, PR = 70, PB = 16;
+  const W = PL + nC * CW + PR;
+  const H = PT + nS * CH + PB;
+  const cv = document.getElementById('hmCanvas');
+  cv.width = W * 2; cv.height = H * 2;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const cx = cv.getContext('2d');
+  cx.scale(2, 2);
+  cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H);
+
+  // 時間帯帯
+  cx.fillStyle = 'rgba(24,95,165,0.07)';
+  cx.fillRect(PL + 12 * CW, PT, 4 * CW, nS * CH);
+
+  const raw = stores.map(s => HEATMAP_DATA[s]);
+  const colMax = cols.map((_, ci) => Math.max(...raw.map(r => r[ci])));
+
+  function c2rgb(v, mx) {
+    const t = Math.min(v / mx, 1);
+    const r = Math.round(255 - 116 * t), g = Math.round(255 - 255 * t), b = Math.round(255 - 255 * t);
+    return `rgb(${r},${g},${b})`;
+  }
+  function txtCol(v, mx) { return v / mx > 0.45 ? '#fff' : '#2c2c2a'; }
+
+  for (let r = 0; r < nS; r++) {
+    for (let c = 0; c < nC; c++) {
+      const v = raw[r][c], mx = colMax[c];
+      const x = PL + c * CW, y = PT + r * CH;
+      cx.fillStyle = c2rgb(v, mx); cx.fillRect(x, y, CW - 1, CH - 1);
+      const d = v >= 0.5 ? v.toFixed(1) : (v > 0 ? '<1' : '—');
+      cx.fillStyle = txtCol(v, mx);
+      cx.font = '500 9px "Noto Sans JP", sans-serif';
+      cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText(d, x + CW / 2 - 0.5, y + CH / 2);
+    }
+  }
+
+  // 列ヘッダー
+  cx.save();
+  for (let c = 0; c < nC; c++) {
+    const x = PL + c * CW + CW / 2, y = PT - 8;
+    cx.save(); cx.translate(x, y); cx.rotate(-Math.PI / 4);
+    cx.font = '500 10px "Noto Sans JP", sans-serif';
+    cx.fillStyle = c >= 12 ? '#185FA5' : '#3d2b1f';
+    cx.textAlign = 'left'; cx.textBaseline = 'middle';
+    cx.fillText(cols[c], 0, 0);
+    cx.restore();
+  }
+  cx.restore();
+
+  // 行ラベル
+  cx.font = '400 10.5px "Noto Sans JP", sans-serif';
+  cx.textAlign = 'right'; cx.textBaseline = 'middle';
+  for (let r = 0; r < nS; r++) {
+    const s = stores[r];
+    const g = STORE_DATA[s]?.group || 'A';
+    const y = PT + r * CH + CH / 2;
+    cx.fillStyle = GROUPS[g]?.color || '#666';
+    cx.beginPath(); cx.arc(PL - 8, y, 3.5, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = '#3d2b1f';
+    cx.fillText(s, PL - 16, y);
+  }
+
+  // グループ境界
+  Object.entries(GROUP_BOUNDARIES).forEach(([g, rowIdx]) => {
+    const y = PT + rowIdx * CH;
+    cx.strokeStyle = '#E24B4A'; cx.lineWidth = 1.5;
+    cx.setLineDash([4, 3]);
+    cx.beginPath(); cx.moveTo(PL, y); cx.lineTo(PL + nC * CW, y); cx.stroke();
+    cx.setLineDash([]);
+  });
+
+  // 右側グループラベル
+  GROUP_ORDER.forEach(gk => {
+    const g = GROUPS[gk];
+    const s = g.stores[0], e = g.stores[g.stores.length - 1];
+    const si = stores.indexOf(s), ei = stores.indexOf(e);
+    if (si < 0) return;
+    const midY = PT + (si + ei) / 2 * CH + CH / 2;
+    cx.font = 'bold 9px sans-serif';
+    cx.fillStyle = g.color;
+    cx.textAlign = 'left'; cx.textBaseline = 'middle';
+    cx.fillText(gk, PL + nC * CW + 6, midY);
+  });
+
+  // 列グループラベル
+  cx.font = '500 9px "Noto Sans JP", sans-serif';
+  cx.textAlign = 'center'; cx.textBaseline = 'bottom';
+  cx.fillStyle = '#7a6455';
+  cx.fillText('── メニュー構成比（売上比率） ──', PL + 6 * CW, PT - 76);
+  cx.fillStyle = '#185FA5';
+  cx.fillText('─ 時間帯 ─', PL + 14 * CW, PT - 76);
+})();
+
+// ========== STORE TABLE ==========
+(function buildTable() {
+  const tbody = document.getElementById('storeTableBody');
+  const maxSales = Math.max(...Object.values(STORE_DATA).map(d => d.sales));
+  GROUP_ORDER.forEach(gk => {
+    const g = GROUPS[gk];
+    const stores = g.stores.slice().sort((a, b) => STORE_DATA[b].sales - STORE_DATA[a].sales);
+    stores.forEach(s => {
+      const d = STORE_DATA[s];
+      const bar = (v, max, color) =>
+        `<div class="bar-cell"><div class="bar-inner" style="width:${Math.max(2, v/max*80)}px;background:${color};"></div>${v}</div>`;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="group-badge" style="background:${g.color}">${gk}</span>${s}</td>
+        <td>${bar(d.sales, maxSales, g.color)}</td>
+        <td style="text-align:right;">${d.unit_price}</td>
+        <td style="text-align:right;">${bar(d.a_rate, 50, '#888')}</td>
+        <td style="text-align:right;">${d.gross_rate}%</td>
+        <td style="text-align:right;">${d.drink_rate}%</td>
+        <td style="text-align:right;">${d.course_rate}%</td>
+        <td style="text-align:right;">${d.teppan_rate}%</td>
+        <td style="text-align:right;">${bar(d.lunch, 70, '#f59e0b')}</td>
+        <td style="text-align:right;">${bar(d.dinner, 90, '#185FA5')}</td>
+        <td style="text-align:right;">${d.late_dinner}%</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  });
+})();
+
+// ========== CHARTS ==========
+(function buildCharts() {
+  const labels = GROUP_ORDER;
+  const colors = GROUP_ORDER.map(g => GROUPS[g].color);
+
+  // グループ平均計算
+  function avg(gk, key) {
+    const stores = GROUPS[gk].stores;
+    return stores.reduce((s, n) => s + (STORE_DATA[n]?.[key] || 0), 0) / stores.length;
+  }
+
+  const cfg = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
+  };
+
+  // 売上
+  new Chart(document.getElementById('chartSales'), {
+    type: 'bar',
+    data: { labels, datasets: [{ data: labels.map(g => +avg(g, 'sales').toFixed(0)), backgroundColor: colors, borderRadius: 3 }] },
+    options: { ...cfg, plugins: { ...cfg.plugins, tooltip: { callbacks: { label: c => c.raw + '万円' } } } }
+  });
+
+  // 単価
+  new Chart(document.getElementById('chartPrice'), {
+    type: 'bar',
+    data: { labels, datasets: [{ data: labels.map(g => +avg(g, 'unit_price').toFixed(0)), backgroundColor: colors, borderRadius: 3 }] },
+    options: { ...cfg, plugins: { ...cfg.plugins, tooltip: { callbacks: { label: c => c.raw + '円' } } } }
+  });
+
+  // 時間帯（積み上げ）
+  new Chart(document.getElementById('chartTime'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'ランチ', data: labels.map(g => +avg(g, 'lunch').toFixed(1)), backgroundColor: 'rgba(245,158,11,0.7)', borderRadius: 0 },
+        { label: 'アイドル', data: labels.map(g => +avg(g, 'idle').toFixed(1)), backgroundColor: 'rgba(156,163,175,0.5)', borderRadius: 0 },
+        { label: 'ディナー', data: labels.map(g => +avg(g, 'dinner').toFixed(1)), backgroundColor: 'rgba(24,95,165,0.7)', borderRadius: 0 },
+        { label: '後半D', data: labels.map(g => +avg(g, 'late_dinner').toFixed(1)), backgroundColor: 'rgba(24,95,165,0.35)', borderRadius: 0 },
+      ]
+    },
+    options: {
+      ...cfg, indexAxis: 'x',
+      plugins: { legend: { display: true, labels: { font: { size: 10 }, boxWidth: 10, padding: 8 } } },
+      scales: {
+        x: { stacked: true, ticks: { font: { size: 10 } } },
+        y: { stacked: true, max: 100, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+
+  // メニュー構成（グループ比較）
+  new Chart(document.getElementById('chartMenu'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'コース%', data: labels.map(g => +avg(g, 'course_rate').toFixed(1)), backgroundColor: 'rgba(139,0,0,0.65)', borderRadius: 2 },
+        { label: '飲料%', data: labels.map(g => +avg(g, 'drink_rate').toFixed(1)), backgroundColor: 'rgba(24,95,165,0.55)', borderRadius: 2 },
+        { label: '鉄板焼%', data: labels.map(g => +avg(g, 'teppan_rate').toFixed(1)), backgroundColor: 'rgba(201,168,76,0.7)', borderRadius: 2 },
+        { label: 'デリバリー%', data: labels.map(g => +avg(g, 'delivery_rate').toFixed(1)), backgroundColor: 'rgba(99,153,34,0.65)', borderRadius: 2 },
+      ]
+    },
+    options: {
+      ...cfg,
+      plugins: { legend: { display: true, labels: { font: { size: 10 }, boxWidth: 10, padding: 8 } } },
+      scales: { x: { ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
+    }
+  });
+})();
+</script>
+</body>
+</html>
